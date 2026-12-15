@@ -208,6 +208,33 @@ class Get
     }
 
     /**
+     * Get contact ID from external identifier
+     *
+     * @param string $external_id External identifier
+     * @param bool $check_permissions Should we check permissions (ACLs)?
+     *
+     * @return int|null Contact ID if found, null if not found
+     * @throws \Civi\RcBase\Exception\APIException
+     */
+    public static function contactIDByExternalID(string $external_id, bool $check_permissions = false): ?int
+    {
+        if (empty($external_id)) {
+            return null;
+        }
+
+        $params = [
+            'select' => ['id'],
+            'where' => [
+                ['external_identifier', '=', $external_id],
+                ['is_deleted', '=', false],
+            ],
+            'limit' => 1,
+        ];
+
+        return self::entitySingle('Contact', $params, 'id', $check_permissions);
+    }
+
+    /**
      * Get contact ID of default organization a.k.a. system user
      *
      * @param bool $check_permissions Should we check permissions (ACLs)?
